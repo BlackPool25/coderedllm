@@ -128,6 +128,20 @@ $RECYCLE.BIN/
 # Upload directory (contains user-uploaded files)
 uploads/*
 !uploads/.gitkeep
+Input Prep/uploads/*
+!Input Prep/uploads/.gitkeep
+
+# Output files (generated at runtime)
+Outputs/**/*.json
+!Outputs/README.md
+!Outputs/layer0_text/.gitkeep
+!Outputs/media_processing/.gitkeep
+
+# Temporary media files
+temp_media/*
+!temp_media/.gitkeep
+Input Prep/temp_media/*
+!Input Prep/temp_media/.gitkeep
 
 # Temporary files
 temp/
@@ -144,6 +158,9 @@ logs/
 *.sqlite
 *.sqlite3
 
+# Redis dump
+dump.rdb
+
 # Model cache & downloads (Hugging Face models can be large)
 models/
 .cache/
@@ -152,6 +169,13 @@ transformers_cache/
 
 # Jupyter Notebook
 .ipynb_checkpoints
+
+# Docker volumes data
+redis-data/
+prometheus-data/
+grafana-data/
+layer0-data/
+inputprep-data/
 
 # ============================================================================
 # Testing
