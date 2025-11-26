@@ -256,3 +256,7 @@ test_results/
 # - Model cache (downloads automatically on first use)
 # - Logs (generated at runtime)
 
+__pycache__/
+*.pyc
+__pycache__/
+*.pyc
