@@ -45,6 +45,7 @@ from app.services.llm_service import generate_response, check_model_availability
 from app.services.output_saver import get_output_saver
 from app.services.session_manager import get_session_manager, format_conversation_for_rag
 from app.services.integration_layer import prepare_layer0_output, prepare_image_processing_output
+from app.services.layer0_client import get_layer0_client, scan_with_layer0
 
 # Setup logging
 setup_logging()
@@ -117,7 +118,24 @@ async def startup_event():
     file_libs = check_library_availability()
     logger.info(f"File extraction libraries: {file_libs}")
     logger.info(f"Image processing: {'enabled' if check_image_library_availability() else 'disabled'}")
+    
+    # Check Layer-0 integration
+    layer0_client = get_layer0_client()
+    if layer0_client.enabled:
+        health = await layer0_client.health_check()
+        logger.info(f"Layer-0 integration: enabled, status={health.get('status', 'unknown')}")
+    else:
+        logger.info("Layer-0 integration: disabled")
+    
     logger.info("=" * 60)
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Cleanup on shutdown."""
+    layer0_client = get_layer0_client()
+    await layer0_client.close()
+    logger.info("Application shutdown complete")
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -380,6 +398,48 @@ async def prepare_text_input(
                 logger.info(f"[{request_id}] Emoji types: {user_emojis}")
                 logger.info(f"[{request_id}] Emoji descriptions: {user_emoji_descs}")
             logger.info(f"[{request_id}] Emojis preserved in text: YES")
+            
+            # Step 4.5: Layer-0 Security Scan (CRITICAL SECURITY CHECK)
+            step_start = time.time()
+            logger.info(f"[{request_id}] ===== LAYER-0 SECURITY SCAN =====")
+            
+            # Scan with Layer-0
+            layer0_allowed, layer0_result, layer0_error = await scan_with_layer0(
+                user_input=normalized_user,
+                external_chunks=normalized_external,
+                fail_open=True  # Allow on error (configurable)
+            )
+            
+            step_times["layer0_scan"] = (time.time() - step_start) * 1000
+            
+            if layer0_result:
+                logger.info(f"[{request_id}] Layer-0 status: {layer0_result.status}")
+                logger.info(f"[{request_id}] Layer-0 scan time: {layer0_result.processing_time_ms:.2f}ms")
+                logger.info(f"[{request_id}] Layer-0 audit token: {layer0_result.audit_token[:16]}...")
+                
+                if layer0_result.rule_id:
+                    logger.warning(
+                        f"[{request_id}] Layer-0 matched rule: {layer0_result.rule_id}, "
+                        f"severity={layer0_result.severity}, dataset={layer0_result.dataset}"
+                    )
+            else:
+                logger.info(f"[{request_id}] Layer-0: {layer0_error or 'disabled'}")
+            
+            # Block if Layer-0 rejected the input
+            if not layer0_allowed:
+                logger.error(f"[{request_id}] ❌ INPUT BLOCKED BY LAYER-0 ❌")
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail={
+                        "error": "Input blocked by security filter",
+                        "reason": layer0_result.status if layer0_result else "security_violation",
+                        "rule_id": layer0_result.rule_id if layer0_result else None,
+                        "severity": layer0_result.severity if layer0_result else None,
+                        "audit_token": layer0_result.audit_token if layer0_result else None
+                    }
+                )
+            
+            logger.info(f"[{request_id}] ✓ Layer-0 security check PASSED")
             
             # Step 5: Process media (images and/or emojis)
             step_start = time.time()
