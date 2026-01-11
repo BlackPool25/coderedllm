@@ -1,3 +1,163 @@
+# Comprehensive .gitignore for coderedllm
+# Keeps source, configs, and docs tracked while ignoring local/dev artifacts,
+# secrets, caches, model weights and large runtime outputs.
+
+### Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+### C extensions
+*.so
+
+### Virtual environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+### Packaging / build
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+*.whl
+
+### PyInstaller
+*.spec
+
+### Test outputs / coverage
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.hypothesis/
+
+### Type / linter caches
+.mypy_cache/
+.pyre/
+.pytype/
+.pyrightcache/
+.ruff_cache/
+.isort_cache
+.cache/
+
+### Editor / IDE
+.vscode/
+*.code-workspace
+.idea/
+*.iml
+
+### OS files
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.Trash-*
+
+### Jupyter
+.ipynb_checkpoints
+
+### Logs and runtime files
+logs/
+*.log
+*.log.*
+tmp/
+temp/
+*.tmp
+*.pid
+
+### Secrets and local config
+.env
+.env.*
+local_settings.py
+settings_local.py
+secrets/
+credentials/
+!/.env.example
+
+### Keys and certificates
+*.pem
+*.key
+*.crt
+*.p12
+
+### Docker (ignore per-developer overrides & env files only)
+docker-compose.override.yml
+*.local.yml
+.envrc
+
+### Documentation build artifacts
+docs/_build/
+site/
+
+### Model weights, large binaries and caches
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.model
+*.h5
+saved_models/
+weights/
+weights-*
+transformers_cache/
+huggingface/
+
+### Caches, downloads
+.cache/
+pip-log.txt
+pip-downloads/
+
+### Project runtime outputs and uploads (generated at runtime)
+Outputs/
+uploads/
+**/uploads/
+Input\ Prep/Outputs/
+Input\ Prep/uploads/
+temp_media/
+Input\ Prep/temp_media/
+*.png
+
+### Databases
+*.sqlite3
+*.db
+*.sql
+
+### Misc
+*.bak
+*.backup
+*.old
+*.orig
+*.swp
+*~
+
+### Node (if present)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+### Archives and binaries
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+### Keep project files and docs tracked
+# - README, docs, examples, source, scripts, Dockerfiles, requirements, tests
+# - If a file is tracked already, .gitignore won't untrack it; use `git rm --cached` if needed.
 # LLM-Protect .gitignore
 
 # ============================================================================
